@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miori Envelope Precise Replicating</title>
+    <style>
+        /* นำเข้าฟอนต์ที่มีความโค้งมนและหนาใกล้เคียงกับภาพต้นฉบับ */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: "Fredoka", sans-serif;
+            overflow: hidden;
+        }
+
+        /* 1. ตัวซองจดหมายหลัก ขอบมนสีชมพู */
+        .envelope {
+            width: 500px;
+            height: 340px;
+            background-color: #ffbccc; /* สีชมพูขอบซอง */
+            border-radius: 28px;
+            padding: 7px; /* ความหนาของเส้นขอบนอก */
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        /* 2. พื้นหลังด้านในซอง ลายตารางหมากรุกสีชมพูพาสเทลสลับขาว */
+        .envelope-inner {
+            width: 100%;
+            height: 100%;
+            background-color: #fff0f4;
+            background-image: 
+                linear-gradient(white 2px, transparent 2px),
+                linear-gradient(90deg, white 2px, transparent 2px);
+            background-size: 16px 16px;
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden; /* ล็อกทุกอย่างไม่ให้ทะลุออกนอกขอบซอง */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 20px 25px 20px;
+            box-sizing: border-box;
+        }
+
+        /* 3. เส้นพับซองจดหมายทแยงมุม 4 มุม วิ่งเข้าหาจุดศูนย์กลาง */
+        .diagonal-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* เส้นทแยงมุมซ้ายบนไปขวาล่าง และ ขวาบนไปซ้ายล่าง */
+        .diagonal-lines::before,
+        .diagonal-lines::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 142%; 
+            height: 5px; /* ความหนาเส้นทแยงมุม */
+            background-color: #ffbccc;
+        }
+
+        .diagonal-lines::before {
+            left: 0;
+            transform: rotate(34.2deg);
+            transform-origin: top left;
+        }
+
+        .diagonal-lines::after {
+            right: 0;
+            transform: rotate(-34.2deg);
+            transform-origin: top right;
+        }
+
+        /* 4. ข้อความด้านบน "Miori" */
+        .text-top {
+            font-size: 56px;
+            font-weight: 600;
+            color: #ff8ca8;
+            letter-spacing: -0.5px;
+            margin: 0;
+            padding: 0;
+            z-index: 3; /* อยู่เหนือเส้นทแยงมุม */
+            position: relative;
+            /* สร้างเส้นขอบสีขาวหนาๆ ล้อมรอบตัวอักษรแบบในรูป */
+            filter: drop-shadow(-3px -3px 0px #fff) 
+                    drop-shadow(3px -3px 0px #fff) 
+                    drop-shadow(-3px 3px 0px #fff) 
+                    drop-shadow(3px 3px 0px #fff)
+                    drop-shadow(0px 3px 2px rgba(0,0,0,0.03));
+            max-width: 90%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 5. หัวใจดวงใหญ่ตรงกลางซอง (ห้ามย้ายออกเด็ดขาด ล็อกพิกัด Center) */
+        .heart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 105px;
+            height: 105px;
+            z-index: 4; /* อยู่ชั้นบนสุดทับเส้นทแยงมุมพอดี */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 6. ข้อความด้านล่าง "Click" พร้อมหัวใจดวงเล็กขนาบข้าง */
+        .click-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 3;
+            position: relative;
+            max-width: 90%;
+        }
+
+        .text-bottom {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ff8ca8;
+            margin: 0;
+            padding: 0;
+            filter: drop-shadow(-2.5px -2.5px 0px #fff) 
+                    drop-shadow(2.5px -2.5px 0px #fff) 
+                    drop-shadow(-2.5px 2.5px 0px #fff) 
+                    drop-shadow(2.5px 2.5px 0px #fff);
+        }
+
+        /* รูปทรงหัวใจเล็กด้านล่างที่วาดจาก SVG */
+        .small-heart {
+            width: 16px;
+            height: 16px;
+            fill: #ff8ca8;
+            filter: drop-shadow(-2px -2px 0px #fff) 
+                    drop-shadow(2px -2px 0px #fff) 
+                    drop-shadow(-2px 2px 0px #fff) 
+                    drop-shadow(2px 2px 0px #fff);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope">
+        <div class="envelope-inner">
+            
+            <div class="diagonal-lines"></div>
+
+            <h1 class="text-top">Miori</h1>
+
+            <div class="heart-center">
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <path d="M50,28 C50,28 38,12 22,12 C8,12 0,23 0,38 C0,62 28,78 50,88 C72,78 100,62 100,38 C100,23 92,12 78,12 C62,12 50,28 50,28 Z" fill="#ffbccc"/>
+                    <path d="M50,32 C50,32 39.5,17 24,17 C11.5,17 4,26.5 4,40 C4,61.5 29,76 50,84.5 C71,76 96,61.5 96,40 C96,26.5 88.5,17 76,17 C60.5,17 50,32 50,32 Z" fill="#ffffff"/>
+                </svg>
+            </div>
+
+            <div class="click-wrapper">
+                <svg class="small-heart" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                
+                <span class="text-bottom">Click</span>
+                
+                <svg class="small-heart" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
